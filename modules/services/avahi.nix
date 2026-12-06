@@ -6,11 +6,13 @@
     enable = true;
     nssmdns4 = true;
     openFirewall = true;
-    publish = {
-      enable = true;
-      addresses = true;
-      workstation = false;
-      userServices = false;
+    settings = {
+      publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+        publish-workstation = false;
+        disable-user-service-publishing = true;
+      };
     };
   };
 }

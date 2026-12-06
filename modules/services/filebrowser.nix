@@ -5,11 +5,17 @@
 }:
 let
   fbConfig = pkgs.writers.writeYAML "filebrowser-config.yaml" {
-    server = {
-      listen = "localhost";
+    http = {
       port = 8084;
-      database = "database.db";
+      listen = "localhost";
+      trustProxyHeaders = true;
+    };
+    server = {
+      database = {
+        path = "filebrowser.sqlite";
+      };
       cacheDir = "tmp";
+      disableUpdateCheck = true;
       sources = [
         {
           path = config.users.users.vhqkze.home;
@@ -22,10 +28,6 @@ let
         }
       ];
     };
-    http.trustedHeaders = [
-      "X-Forwarded-For"
-      "X-Real-IP"
-    ];
     auth = {
       adminUsername = config.users.users.vhqkze.name;
       methods.password = {
@@ -37,12 +39,13 @@ let
     frontend.disableDefaultLinks = true;
     integrations.media.ffmpegPath = "${pkgs.ffmpeg}/bin";
     userDefaults = {
-      fileViewer.defaultMediaPlayer = true;
-      preview.folder = false;
       listing = {
         dateFormat = true;
         quickDownload = true;
         deleteAfterArchive = false;
+      };
+      preview = {
+        folder = false;
       };
     };
   };

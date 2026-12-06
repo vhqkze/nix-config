@@ -73,17 +73,12 @@ clean age="7d":
     #!/usr/bin/env bash
     set -euo pipefail
     echo "==> 准备清理超过 {{ age }} 的历史版本..."
-    if [ "$(id -u)" -eq 0 ]; then
-        # 当前为 root 用户，只需要执行一次系统级清理
-        echo "--> 检测到当前为 root 用户，正在执行系统级 GC..."
-        nix-collect-garbage --delete-older-than "{{ age }}"
-    else
-        # 当前为普通用户，先清理普通用户配置，再 sudo 清理系统级配置
-        echo "--> 检测到当前为普通用户，正在清理用户级 Profile..."
-        nix-collect-garbage --delete-older-than "{{ age }}"
+    if [ "$(id -u)" -ne 0 ]; then
+        # 当前为普通用户，先 sudo 清理系统级配置，再清理普通用户配置
         echo "--> 正在通过 sudo 清理系统级 Profile..."
         sudo nix-collect-garbage --delete-older-than "{{ age }}"
     fi
+    nix-collect-garbage --delete-older-than "{{ age }}"
     echo "==> 清理完成！"
 
 # 深度清理：删除全部历史世代
@@ -91,17 +86,12 @@ clean-all:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "==> 准备清理所有历史版本..."
-    if [ "$(id -u)" -eq 0 ]; then
-        # 当前为 root 用户，只需要执行一次系统级清理
-        echo "--> 检测到当前为 root 用户，正在执行系统级 GC..."
-        nix-collect-garbage --delete-old
-    else
-        # 当前为普通用户，先清理普通用户配置，再 sudo 清理系统级配置
-        echo "--> 检测到当前为普通用户，正在清理用户级 Profile..."
-        nix-collect-garbage --delete-old
+    if [ "$(id -u)" -ne 0 ]; then
+        # 当前为普通用户，先 sudo 清理系统级配置，再清理普通用户配置
         echo "--> 正在通过 sudo 清理系统级 Profile..."
         sudo nix-collect-garbage --delete-old
     fi
+    nix-collect-garbage --delete-old
     echo "==> 清理完成！"
 
 

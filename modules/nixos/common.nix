@@ -60,21 +60,6 @@
       unstable = import inputs.nixpkgs-unstable {
         system = prev.stdenv.hostPlatform.system;
         config = prev.config;
-        # 通过 overlays 参数修改 unstable 内部的 lazygit
-        overlays = [
-          (uFinal: uPrev: {
-            lazygit = uPrev.lazygit.overrideAttrs (oldAttrs: {
-              postPatch = (oldAttrs.postPatch or "") + ''
-                find . -type f -name "*.go" -exec sed -i \
-                  -e 's/▼//g' \
-                  -e 's/▶//g' \
-                  -e 's/◎//g' \
-                  -e 's/○//g' \
-                  {} +
-              '';
-            });
-          })
-        ];
       };
     })
   ];
@@ -85,7 +70,7 @@
     atuin
     bat
     btop
-    delta
+    unstable.delta
     eza
     fd
     file
@@ -189,6 +174,12 @@
     age.keyFile = lib.mkDefault "/var/lib/sops-nix/keys.txt";
     gnupg.sshKeyPaths = [ ];
     age.sshKeyPaths = [ ];
+  };
+
+  services.journald.settings.Journal = lib.mkIf config.services.vector.enable {
+    SystemMaxUse = "2G";
+    SystemKeepFree = "6G";
+    MaxRetentionSec = "3day";
   };
 
   networking.firewall.enable = true;

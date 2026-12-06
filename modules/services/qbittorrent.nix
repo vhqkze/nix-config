@@ -1,5 +1,6 @@
 {
   config,
+  pkgs,
   ...
 }:
 {
@@ -54,6 +55,9 @@
 
   services.qui = {
     enable = config.services.qbittorrent.enable;
+    package = pkgs.qui.overrideAttrs (_: {
+      doCheck = false;
+    });
     secretFile = config.sops.secrets.qui.path;
     settings = {
       host = "127.0.0.1";

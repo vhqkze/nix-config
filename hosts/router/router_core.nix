@@ -23,10 +23,10 @@
     "139.199.215.251" # 腾讯云公共 NTP
     "162.159.200.1" # Cloudflare全球授时
   ];
-  services.timesyncd.extraConfig = ''
-    PollIntervalMinSec=16
-    PollIntervalMaxSec=32
-  '';
+  services.timesyncd.settings.Time = {
+    PollIntervalMinSec = 16;
+    PollIntervalMaxSec = 32;
+  };
 
   networking.useDHCP = false; # 全局禁用 useDHCP，因为我们将在 networkd 中手动配置
   networking.useNetworkd = true;
