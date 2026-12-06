@@ -7,7 +7,7 @@
   sops.secrets.lan-orangutan = { };
 
   virtualisation.oci-containers.containers.lan-orangutan = {
-    image = "ghcr.io/291-group/lan-orangutan:3.3.8";
+    image = "ghcr.io/291-group/lan-orangutan:4.0.0";
     capabilities = {
       NET_RAW = true;
       NET_ADMIN = true;
